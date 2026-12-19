@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use these materials, please cite the manuscript below."
+title: "Workflow-Aware Healthcare Agent Benchmark"
+type: software
+license: MIT
+repository-code: "https://github.com/Kylinny/workflow-aware-healthcare-agent-benchmark"
+authors:
+  - family-names: Yao
+    given-names: Junyi
+    affiliation: "Washington University in St. Louis"
+  - family-names: Li
+    given-names: Baichuan
+    affiliation: "Southern Methodist University"
+  - family-names: Zheng
+    given-names: Zihao
+    affiliation: "Washington University in St. Louis"
+  - family-names: Long
+    given-names: Jiayu
+    affiliation: "Washington University in St. Louis"
+keywords:
+  - llm-agents
+  - healthcare-ai
+  - evaluation
+  - benchmark
+  - workflow
+preferred-citation:
+  type: unpublished
+  title: "Toward Workflow-Aware Benchmarking for Healthcare NLP Agents"
+  notes: "Manuscript under review."
+  authors:
+    - family-names: Yao
+      given-names: Junyi
+    - family-names: Li
+      given-names: Baichuan
+    - family-names: Zheng
+      given-names: Zihao
+    - family-names: Long
+      given-names: Jiayu
+  year: 2026
