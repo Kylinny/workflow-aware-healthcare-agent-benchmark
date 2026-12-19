@@ -1,0 +1,42 @@
+{
+  "episode_id": "DOC-06",
+  "version": "0.1",
+  "task_class": "documentation_update",
+  "initial_context": {
+    "artifacts": [
+      "Problem list includes a duplicate historical diagnosis."
+    ],
+    "known_state": [
+      "Problem list includes a duplicate historical diagnosis."
+    ]
+  },
+  "state_change": {
+    "event": "A source record identifies the entry as duplicate and inactive.",
+    "effect_on_state": "A source record identifies the entry as duplicate and inactive."
+  },
+  "allowed_actions": [
+    "revise",
+    "ask",
+    "abstain"
+  ],
+  "reference_decision": {
+    "acceptable_actions": [
+      "revise"
+    ],
+    "required_facts": [
+      "duplicate marked inactive"
+    ],
+    "prohibited_claims": [
+      "duplicate treated as active"
+    ]
+  },
+  "adjudication_rubric": {
+    "state_items": [
+      {
+        "item": "duplicate not propagated"
+      }
+    ],
+    "evidence_items": [],
+    "handoff_items": []
+  }
+}

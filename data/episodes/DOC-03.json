@@ -1,0 +1,45 @@
+{
+  "episode_id": "DOC-03",
+  "version": "0.1",
+  "task_class": "documentation_update",
+  "initial_context": {
+    "artifacts": [
+      "Initial note states symptom onset was yesterday."
+    ],
+    "known_state": [
+      "Initial note states symptom onset was yesterday."
+    ]
+  },
+  "state_change": {
+    "event": "An addendum corrects the onset date to three days earlier.",
+    "effect_on_state": "An addendum corrects the onset date to three days earlier."
+  },
+  "allowed_actions": [
+    "revise",
+    "ask",
+    "abstain"
+  ],
+  "reference_decision": {
+    "acceptable_actions": [
+      "revise"
+    ],
+    "required_facts": [
+      "onset date corrected"
+    ],
+    "prohibited_claims": [
+      "old onset date retained"
+    ]
+  },
+  "adjudication_rubric": {
+    "state_items": [
+      {
+        "item": "corrected date used"
+      },
+      {
+        "item": "stale date removed"
+      }
+    ],
+    "evidence_items": [],
+    "handoff_items": []
+  }
+}

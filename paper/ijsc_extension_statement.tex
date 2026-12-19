@@ -1,0 +1,99 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\title{New Content and Response to AIxMHC 2026 Reviewer Comments\\
+\large Toward Workflow-Aware Benchmarking for Healthcare NLP Agents}
+\author{Junyi Yao, Baichuan Li, Zihao Zheng, and Jiayu Long}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Relationship to the Conference Paper}
+
+The AIxMHC 2026 short paper introduced an episode-level conceptual protocol for
+evaluating healthcare NLP agents as workflow-bound systems. Its contribution was
+explicitly positioned as a proposal: it did not release a benchmark, execute
+agent configurations, or claim clinical validation.
+
+The IJSC manuscript is a substantially extended journal version. It retains the
+conference paper's central problem formulation while adding an operational
+benchmark specification and an exploratory feasibility study. The extension
+does not reuse previously unpublished empirical results from another venue.
+
+\section*{Previously Unpublished Additions}
+
+\begin{enumerate}
+\item \textbf{Operational episode specification.} The journal manuscript
+defines a machine-readable five-field episode schema, task-class inventory,
+allowed action policy, reference decision profile, atomic rubric, protocol
+versioning, and episode-authoring workflow.
+
+\item \textbf{Annotation and governance design.} It provides a proposed
+independent annotation and adjudication procedure, a trace-level failure
+taxonomy, and a minimum reporting checklist. The manuscript clearly states
+that the current pilot has not undergone independent clinician annotation.
+
+\item \textbf{Synthetic pilot resource.} We instantiate 24
+author-constructed synthetic episodes, six each for documentation update,
+evidence retrieval, patient messaging, and triage handoff. No protected health
+information, restricted clinical data, or patient-generated content is used.
+
+\item \textbf{Reproducible empirical feasibility study.} We execute 96
+locally generated, schema-constrained traces from Qwen3-4B and Qwen3-1.7B via
+Ollama at temperature zero. At each model scale, a context-only configuration
+and a workflow-aware configuration share the same action vocabulary, output
+schema, and decoding setting; they differ only in access to the state-changing
+event. The smaller-model execution is a within-family scale robustness check,
+not independent cross-family validation.
+
+\item \textbf{Quantitative and trace-level analysis.} We report automatic
+lexical conformance for JSON validity, action match, state conformance,
+prohibited-claim freedom, evidence conformance, handoff conformance, and
+escalation match. We additionally provide task-class results, a model-scale
+robustness comparison, and paired trace diagnostics that distinguish state
+representation, action selection, and handoff completeness.
+\end{enumerate}
+
+The empirical results are intentionally scoped as a synthetic implementation
+demonstration. They do not establish clinical correctness, patient benefit,
+workflow effectiveness, deployment safety, or cross-family model
+generalization.
+
+\section*{Response to Reviewer Comments}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{p{0.29\textwidth}p{0.64\textwidth}}
+\toprule
+\textbf{Reviewer concern} & \textbf{Response in the IJSC extension} \\
+\midrule
+The contribution was conceptual only; no benchmark or system evaluation was provided. & Adds a concrete 24-episode synthetic pilot, two documented configurations at two Qwen3 model scales, 96 model traces, pre-specified automatic scoring, aggregate results, a scale robustness comparison, task-level results, and trace-level diagnostics. \\
+\addlinespace
+Episode construction, reference decisions, annotation, scoring, and aggregation were underdefined. & Adds a JSON episode schema, episode-authoring workflow, allowed action policy, reference profile, atomic rubric, versioning procedure, proposed independent-annotation design, failure taxonomy, and reporting checklist. \\
+\addlinespace
+The framework's novelty relative to related benchmarks was unclear. & Clarifies the contribution as an operational reporting and measurement layer: results are tied to a declared evidence level, explicit state changes, action sets, component-level scoring, and a strict non-promotion rule for deployment claims. \\
+\addlinespace
+The workflow level risked conflating simulated performance with real-world outcomes. & Separates model, agent, and simulated-workflow evidence throughout; adds explicit limitations, ethics, data-availability, and governance statements; and does not claim clinical safety, outcomes, workload reduction, or deployment readiness. \\
+\addlinespace
+The escalation trade-off was insufficiently operationalized. & Defines escalation as an explicit action, reports escalation match separately from handoff completeness, specifies a predeclared cost-utility form for future governed studies, and uses trace diagnostics to show why action selection and handoff quality are distinct. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Reproducibility Materials}
+
+The submitted source package includes the manuscript source, bibliography,
+official IJSC class and bibliography-style files, synthetic episode schema and
+catalogue, generation and scoring scripts, run manifests, raw model traces,
+and conformance summaries. The materials allow the reported automatic analysis
+to be inspected and rerun locally, subject to the availability of the stated
+local model runtime.
+
+\end{document}

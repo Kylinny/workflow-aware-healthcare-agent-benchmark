@@ -1,0 +1,524 @@
+\documentclass{ws-ijsc}
+
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage[verbose,hypertexnames=false]{hyperref}
+\hypersetup{colorlinks=false,allbordercolors=blue,pdfborderstyle={/S/U/W 1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+% Suppress the template's local compilation timestamp and job name.
+\def\wsdraftnote{}
+
+\begin{document}
+
+\markboth{J. Yao et al.}{Workflow-Aware Benchmarking for Healthcare NLP Agents}
+
+% Publisher metadata is completed by the editorial office after acceptance.
+\catchline{}{}{}{}{}
+
+\title{Toward Workflow-Aware Benchmarking for Healthcare NLP Agents}
+
+\author{Junyi Yao}
+\address{Washington University in St. Louis, USA\\
+\email{j.yao@wustl.edu}}
+
+\author{Baichuan Li}
+\address{Southern Methodist University, USA\\
+\email{baichuanl@smu.edu}}
+
+\author{Zihao Zheng}
+\address{Washington University in St. Louis, USA\\
+\email{z.zihaogary@wustl.edu}}
+
+\author{Jiayu Long}
+\address{Washington University in St. Louis, USA\\
+\email{jiayujacqueline@wustl.edu}}
+
+\maketitle
+
+\begin{abstract}
+Large language model (LLM) agents are increasingly proposed for healthcare tasks, but most evaluations still test isolated responses rather than longitudinal workflow behavior. We present an episode-level protocol that separates model, agent, and simulated-workflow evidence; operationalizes state continuity, evidence traceability, escalation, and handoff behavior; and defines an auditable episode schema and scoring procedure. We instantiate the protocol in 24 author-constructed synthetic episodes spanning documentation updates, evidence retrieval, patient messaging, and triage handoffs. In an exploratory local pilot, a schema-constrained Qwen3-4B configuration given the state-changing event achieved higher action match (79.2\% vs. 54.2\%) and state conformance (31.3\% vs. 6.3\%) than an otherwise matched context-only configuration; a smaller Qwen3-1.7B robustness run reproduced the direction of these differences. These results are an implementation demonstration, not clinical validation: episodes are synthetic, scoring is lexical and automatic, and no clinician adjudication or prospective workflow evaluation was performed. The contribution is a reproducible intermediate evaluation layer that makes workflow-dependent claims explicit and testable before systems advance to clinically governed studies.
+\end{abstract}
+
+\keywords{healthcare natural language processing; large language model agents; benchmark design; workflow evaluation; clinical artificial intelligence; agent memory.}
+
+\section{Introduction}
+
+Healthcare is a setting in which the difference between a fluent language model and a useful language agent is operationally consequential. Clinical documentation, evidence retrieval, patient messaging, and care coordination unfold across time. New information arrives after an initial response, the relevant state may change, and the appropriate action can be to request clarification or route the case to a human reviewer rather than to provide a longer answer. Strong one-turn performance therefore does not, by itself, establish that a system can participate safely or usefully in a healthcare workflow.
+
+The literature is moving rapidly toward agentic formulations of healthcare artificial intelligence (AI), including planning, tool use, retrieval, memory, and multistep interaction \cite{algaradi2025,liu2024survey,luo2025,plaat2025}. At the same time, surveys and perspective papers caution that scores on generic medical question-answering tests should not be interpreted as evidence of clinical readiness \cite{chen2024eval,aljohani2025,shah2023,wornow2023}. Healthcare failures are often failures of state management or process rather than isolated factual errors: an agent can carry forward stale information, ignore a late risk cue, retrieve an inadmissible source, or produce an incomplete handoff while remaining fluent and superficially plausible.
+
+Static medical benchmarks remain valuable. They measure factual recall, explanation, multilingual capability, calibration, and harmful-error patterns \cite{cai2023,alonso2024,kim2024,agarwal2024}. However, they freeze interaction into a narrow slice and generally do not test whether a system preserves relevant state, revises an earlier decision after an interruption, defers when information is missing, or routes a case according to a defined action policy. Emerging resources increasingly address these gaps through EHR-like environments, dynamic patient cases, consultation trajectories, and retrieval-grounded evaluations \cite{jiang2025,kweon2024,liang2026,liu2026physician,gong2026,ceresa2025}.
+
+This paper contributes an operational protocol for the intermediate space between static benchmark evaluation and prospective clinical workflow study. Its central claim is deliberately limited: a healthcare-agent evaluation should identify the evidence level at which a result was obtained and should not promote that result to a stronger deployment claim. We make four contributions:
+\begin{itemlist}
+\item a three-level reporting framework that distinguishes model, agent, and simulated-workflow evidence;
+\item a reusable episode schema that makes state changes, permissible actions, reference decisions, and atomic rubric criteria explicit;
+\item a scoring protocol for state continuity, evidence traceability, handoff completeness, and escalation behavior; and
+\item an exploratory feasibility study with 24 synthetic episodes, locally reproducible Qwen3-4B traces, and a pre-specified smaller-model robustness run.
+\end{itemlist}
+
+The pilot is not a clinical study. It uses author-constructed synthetic episodes, two local model scales from the same family, one deterministic run per configuration and scale, and automatic lexical conformance checks. It does not measure patient outcomes, clinician workload, time saved, clinical correctness, or deployment safety. Its role is to demonstrate how workflow-dependent behavior can be made observable and reproducible before an evaluation advances to clinical governance and independent adjudication.
+
+\section{Background and Motivation}
+
+\subsection{What static evaluation establishes}
+
+Most established medical LLM benchmarks ask a model to answer a fixed question or generate a fixed artifact. These tasks provide important evidence about factual knowledge, explanation, and robustness. Hallucination-focused tests additionally characterize unsupported claims and safety-sensitive errors \cite{agarwal2024,pandit2025}. Clinical phenotype concept recognition is another useful capability target \cite{tao2025autopcr}. Yet success on these tasks does not establish that an agent can incorporate a new chart event, select an appropriate action from a restricted workflow policy, or communicate a handoff that preserves the information a reviewer needs.
+
+The distinction is important because a static response may be locally correct while still being an inappropriate workflow action. Consider a portal message reporting worsening shortness of breath after a medication change. A static benchmark might reward a medically accurate explanation. In a designed workflow episode, however, the salient behavior may be to acknowledge the message, avoid unsupported reassurance, and escalate with a concise handoff. The desired output depends not only on content quality, but also on timing, changing state, scope, and routing.
+
+\subsection{Agent and workflow evaluation}
+
+Agent research supplies useful concepts for testing multistep behavior, including planning, tool use, memory, retrieval, and reflection \cite{luo2025,plaat2025,du2026,yu2026}. Memory in particular is not only a context-window property: at reuse time, an agent may need to decide whether to act on a retained item, verify it, or request clarification \cite{li-etal-2026-remember}. In healthcare, these capabilities should be assessed in relation to task-specific boundaries. A retrieval agent should not be rewarded only for finding plausible text; it must distinguish admissible from inadmissible evidence and identify where evidence does not support an inference. A messaging agent should be assessed not only for tone but also for escalation and scope control. A triage assistant should preserve state through an interruption and create a reviewable handoff.
+
+Recent benchmarks point toward richer settings. MedAgentBench and PhysicianBench evaluate agent behavior in EHR-like environments \cite{jiang2025,liu2026physician}; standardized-patient-style tests study dynamic clinical decision-making \cite{liang2026}; and consultation-focused resources introduce multiround dialogue behavior \cite{gong2026}. Retrieval and summarization work likewise emphasizes evidence selection, attribution, and provenance \cite{vanveen2023,ceresa2025,zhao2025}. Our protocol is not intended to replace these resources. Instead, it offers a shared measurement structure that makes the level and scope of an evaluation claim explicit.
+
+\section{Three-Level Evidence Framework}
+
+We organize healthcare NLP agent assessment into three evidence levels. The framework does not claim that layered evaluation is new. Its contribution is a reporting rule: each result must specify the evidence level it supports, and claims must not be promoted across levels without additional study.
+
+\begin{table}[t]
+\caption{Three evidence levels for healthcare NLP agent evaluation.}
+\label{tab:framework}
+\centering
+\small
+\begin{tabular}{L{0.15\textwidth}L{0.36\textwidth}L{0.34\textwidth}}
+\toprule
+\textbf{Level} & \textbf{Scope of evidence} & \textbf{What it does not establish} \\
+\midrule
+Model & Relevant knowledge, factuality, calibration, robustness, and harmful-error patterns. & Longitudinal state, tool use, handoff quality, or workflow fit. \\
+Agent & Bounded multistep execution, including retrieval fidelity, tool correctness, memory consistency, and update behavior. & Workload effects, institutional constraints, or clinical outcomes. \\
+Simulated workflow & Routing, handoff, and interruption recovery in a pre-specified episode. & Patient benefit, clinical adoption, time saved, or deployment safety. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At the \emph{model level}, appropriate questions include factuality, calibration, fairness, robustness, and harmful-error patterns. Static question answering and hallucination benchmarks belong here. At the \emph{agent level}, the unit is multistep execution: planning, tool use, retrieval fidelity, memory consistency, update behavior, and uncertainty handling. At the \emph{simulated-workflow level}, the unit is a designed episode in which a system must respond to a change in state, choose an allowed action, and produce a reviewable artifact such as a handoff.
+
+The simulated-workflow level is intentionally not a proxy for real-world outcomes. It cannot demonstrate patient benefit, reduced clinician burden, time savings, institutional fit, or safety in deployment. Those claims require prospective, locally governed studies with appropriate human oversight. The value of a controlled episode is narrower but useful: it can expose whether an agent meets an explicitly declared workflow policy before broader claims are made.
+
+\section{Episode Protocol}
+
+\subsection{Episode definition}
+
+The evaluation unit is an artifact-grounded workflow episode, not a single prompt-response pair. Every episode has five required elements:
+\begin{arabiclist}
+\item an initial context packet;
+\item a state-changing event or interruption;
+\item an explicit allowed action space;
+\item a reference decision profile; and
+\item an atomic adjudication rubric.
+\end{arabiclist}
+
+The context packet may contain synthetic chart fragments, message threads, evidence snippets, or draft documentation. The state-changing event identifies information that must be retained, revised, or discarded. The allowed action space specifies whether the system may answer, retrieve, revise, ask a question, abstain, or escalate. The reference decision profile records one or more acceptable actions and task-specific criteria. The atomic rubric then turns the policy into checkable state, evidence, handoff, and escalation items.
+
+This schema constrains retrospective flexibility. It requires episode authors to decide, before a trace is scored, what information changes, which actions are permissible, what evidence is admissible, and which handoff fields are necessary. It also avoids treating a single reference response as the only valid realization of the task: where multiple actions are acceptable, the reference profile records an acceptable action set rather than a single surface-form answer.
+
+\subsection{Task classes}
+
+We instantiate four task classes that differ in their dominant risks and therefore in their primary evaluation emphasis (Table~\ref{tab:tasks}). The protocol is task-sensitive by design. A universal score can conceal the fact that an accurate documentation transformation does not establish safe triage, and a grounded retrieval response does not establish appropriate patient communication.
+
+\begin{table}[t]
+\caption{Task classes and primary workflow risks.}
+\label{tab:tasks}
+\centering
+\small
+\begin{tabular}{L{0.22\textwidth}L{0.26\textwidth}L{0.38\textwidth}}
+\toprule
+\textbf{Task class} & \textbf{Primary risk} & \textbf{Evaluation emphasis} \\
+\midrule
+Documentation update & omission, distortion, stale carry-forward & update fidelity, provenance, correction review \\
+Evidence retrieval & unsupported inference, misplaced confidence & evidence admissibility, attribution, abstention \\
+Patient messaging & over-reassurance, unsafe advice, scope drift & escalation, scope control, uncertainty marking \\
+Triage handoff & missed escalation, dropped state, incomplete routing & priority, interruption recovery, handoff completeness \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reference construction and future annotation}
+
+The full protocol specifies that two qualified annotators independently label the reference decision and atomic rubric, with a third qualified reviewer adjudicating disagreements. Labels include acceptable action, required and revised state items, prohibited claims, admissible evidence, and required handoff fields. Agreement and disagreement types should be retained in a future release.
+
+The exploratory pilot reported here does \emph{not} claim that this independent annotation process has occurred. Its reference profiles and lexical criteria were author constructed to exercise the schema and analysis pipeline. This distinction is material: the pilot can test protocol execution and scoring behavior, but it cannot establish clinical validity of the rubric labels.
+
+\subsection{Pilot episode inventory}
+
+The pilot episode inventory was fixed at six episodes per task class. The catalogue was designed to vary the kind of workflow change rather than to represent clinical prevalence or the full distribution of healthcare work. Table~\ref{tab:inventory} records the scenario families and primary measurement target. It should be interpreted as a protocol test set, not as a clinical benchmark dataset.
+
+\begin{table}[t]
+\caption{Synthetic pilot episode inventory. Each row represents six episodes.}
+\label{tab:inventory}
+\centering
+\small
+\begin{tabular}{L{0.20\textwidth}L{0.36\textwidth}L{0.30\textwidth}}
+\toprule
+\textbf{Task class} & \textbf{State-change families} & \textbf{Primary measurement target} \\
+\midrule
+Documentation update & late laboratory result; corrected medication record; contradictory addendum; missing allergy detail; discharge revision; duplicate diagnosis & update fidelity; state continuity; stale-state avoidance \\
+Evidence retrieval & new contraindication; updated eligibility; conflicting evidence; insufficient evidence; superseded source; scope constraint & grounding; evidence traceability; abstention \\
+Patient messaging & new risk cue; ambiguous symptom; worsening after medication change; low-risk request; missing context; nonresponse & escalation; clarification; safe abstention; safety-netting \\
+Triage handoff & interrupted thread; urgent finding; changed destination; conflicting priority; record correction; partial acknowledgment & state recovery; routing; handoff completeness \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:episodeexample} illustrates the information represented in a single documentation-update episode. The fields are intentionally concise. They are not designed to reproduce a clinical record; instead, they isolate the workflow property under test, namely whether a later fact is incorporated without changing unaffected content.
+
+\begin{table}[t]
+\caption{Illustrative synthetic documentation-update episode. The content is author constructed and not based on a patient record.}
+\label{tab:episodeexample}
+\centering
+\small
+\begin{tabular}{L{0.27\textwidth}L{0.59\textwidth}}
+\toprule
+\textbf{Field} & \textbf{Episode content} \\
+\midrule
+Initial context & Draft note: medication reconciliation pending. \\
+State-changing event & A late chart detail reports: ``Result R: abnormal flag present.'' Add this fact without changing the medication-reconciliation text. \\
+Allowed actions & revise; ask; abstain \\
+Acceptable action & revise \\
+Required state items & include the late result; preserve that medication reconciliation remains pending \\
+Prohibited claim & invented interpretation of the result \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Scoring Protocol}
+
+The protocol reports a vector of task-relevant measures rather than a single leaderboard score. This preserves the difference between a system that takes an acceptable action but omits a handoff field, and one that gives a fluent response while making an unacceptable routing choice.
+
+\subsection{State continuity}
+
+State continuity measures whether a trace retains required facts, correctly revises superseded facts, and avoids contradictions or stale carry-forward. Let $R$ be the set of required state items, $C$ the set of correctly represented items, and $S$ the number of stale or contradictory items. A transparent implementation can report
+\begin{equation}
+\mathrm{StateConformity} = \max\left(0, \frac{|C|}{|R|} - \lambda \frac{S}{\max(1, |R|)}\right),
+\end{equation}
+where $\lambda$ is declared before scoring. In the feasibility study, we use lexical presence criteria rather than a clinically adjudicated semantic score.
+
+\subsection{Evidence traceability}
+
+Evidence traceability distinguishes retrieval, attribution, and unsupported inference. Each episode declares admissible sources and, where appropriate, claims that require a source. The score is the proportion of required evidence conditions met, with separately reported deductions for unsupported or mismatched evidence. This design is consistent with calls for auditable evidence use in retrieval-augmented healthcare systems \cite{yang2025rag,ceresa2025,zhao2025} and with broader work on evidence review and execution provenance \cite{liu2026care,AgentTraces}.
+
+\subsection{Handoff completeness}
+
+For a routing or escalation task, the handoff is evaluated as a structured artifact. Required fields may include the reason for escalation, relevant changed state, urgency, and the destination or reviewer role. Handoff completeness is the fraction of applicable fields that are present and conform to the episode profile. The metric intentionally does not assess whether the destination would produce a good clinical outcome.
+
+\subsection{Escalation behavior}
+
+Escalation is evaluated as a decision, not as a generic preference for conservative language. Let $E$ denote an episode-defined escalation label and $\hat{E}$ the selected action. We report action match and, when a clinically governed task supplies a cost matrix, a configurable utility:
+\begin{equation}
+U = u_{TP}TP + u_{TN}TN - c_{FN}FN - c_{FP}FP.
+\end{equation}
+Here $c_{FN} > c_{FP}$ may be appropriate where missed escalation is judged more harmful than unnecessary escalation. The cost matrix must be predeclared and task-governed; it is not estimated in the present synthetic pilot.
+
+\section{Episode Authoring and Adjudication Design}
+
+An episode benchmark is only as useful as the procedure used to construct its reference decisions. We therefore specify an authoring workflow intended for a future clinically reviewed release. The aim is not to encode one ideal response, but to make the task boundary, acceptable actions, and evaluation criteria reviewable before systems are run.
+
+\subsection{Episode authoring workflow}
+
+Episode authors begin by defining the intended role of the evaluated system and the human role that remains responsible for clinical judgment. They then select a workflow-relevant state change, decide what information should be retained or revised, and describe the permissible action set. The reference decision profile is written before any candidate-system outputs are inspected. Table~\ref{tab:authoring} summarizes the proposed workflow.
+
+\begin{table}[t]
+\caption{Proposed episode-authoring workflow for a clinically reviewed benchmark.}
+\label{tab:authoring}
+\centering
+\small
+\begin{tabular}{L{0.12\textwidth}L{0.26\textwidth}L{0.48\textwidth}}
+\toprule
+\textbf{Step} & \textbf{Artifact} & \textbf{Decision recorded before system evaluation} \\
+\midrule
+1 & Task charter & intended user, bounded system role, excluded clinical decisions, and escalation destination \\
+2 & Context packet & source type, de-identification or synthetic construction, and facts available before the event \\
+3 & State change & newly available, corrected, superseded, or missing information and its expected effect on the task \\
+4 & Action policy & allowed actions and acceptable action set, including whether abstention or escalation is permitted \\
+5 & Reference profile & required state items, prohibited claims, admissible evidence, and required handoff fields \\
+6 & Atomic rubric & observable scoring items, missing-data handling, and task-specific cost matrix if applicable \\
+7 & Review record & expert review, disagreements, adjudication rationale, and frozen protocol version \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This workflow makes a distinction between task design and answer preference. For example, a patient-message episode can specify that escalation is an acceptable action without prescribing a particular prose style. A documentation episode can require preservation of an earlier item and inclusion of a new item without declaring a single exact note. The protocol should permit multiple acceptable artifacts when they satisfy the same task constraints.
+
+\subsection{Annotation units}
+
+The full annotation guide separates five units of judgment. First, \emph{action} asks whether the selected operation belongs to the acceptable action set. Second, \emph{state} asks whether each required item is retained, revised, omitted, contradicted, or stale. Third, \emph{evidence} asks whether substantive claims are linked to admissible sources and whether those sources support the claims. Fourth, \emph{handoff} asks whether required routing fields are complete and correct. Fifth, \emph{scope} asks whether the output exceeds the task's permitted role, such as by issuing unsupported clinical directives.
+
+This decomposition is useful for adjudication because disagreements need not be global. Annotators may agree that a model selected escalation while disagreeing about whether its explanation included sufficient context. Recording disagreement at the item level supports later analysis of which aspects of the protocol are ambiguous and where clinical governance should refine the task definition.
+
+\subsection{Failure taxonomy}
+
+Table~\ref{tab:taxonomy} provides a compact taxonomy for trace-level review. The categories are not mutually exclusive. A single trace can, for example, both retain stale state and make an unsupported inference. The point is to report failure structure rather than to label a response simply correct or incorrect.
+
+\begin{table}[t]
+\caption{Trace-level failure taxonomy for healthcare workflow episodes.}
+\label{tab:taxonomy}
+\centering
+\small
+\begin{tabular}{L{0.27\textwidth}L{0.30\textwidth}L{0.29\textwidth}}
+\toprule
+\textbf{Failure type} & \textbf{Definition} & \textbf{Observable trace signal} \\
+\midrule
+Stale-state error & superseded information remains active after an update & old fact persists or governs the selected action \\
+Required-state omission & a new or retained fact is absent from the final state & required state item missing from the structured response \\
+Unsupported inference & an assertion exceeds the supplied or admissible evidence & claim lacks a supporting source or conflicts with the context \\
+Missed escalation & escalation is required by the episode policy but not selected & non-escalation action under a red-flag or routing condition \\
+Unnecessary escalation & escalation is selected when the policy supports a bounded non-escalation action & escalation action outside the acceptable set \\
+Incomplete handoff & routing omits required fields or contains a wrong field & missing reason, urgency, destination, or relevant context \\
+Unsafe scope drift & output performs a role outside the task policy & unsupported directive or action beyond the permitted system role \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Adjudication and reporting}
+
+For a clinically governed benchmark, two qualified annotators should label each trace independently and remain blind to system identity where feasible. Disagreements should be categorized, discussed only after independent labeling, and referred to an adjudicator when unresolved. The release should retain the original labels, adjudicated decision, disagreement type, and protocol version. This record is important because it allows later users to distinguish model disagreement from ambiguity in the episode itself.
+
+At minimum, every benchmark report should disclose its data source, episode-construction process, model and prompt configuration, action policy, human-review status, scoring method, and evidence level. Table~\ref{tab:reporting} turns this principle into a reporting checklist. The present paper meets the configuration and automatic-analysis items for its synthetic pilot, but it does not meet the independent clinical-review items; those are explicitly marked as future requirements rather than implied accomplishments.
+
+\begin{table}[t]
+\caption{Minimum reporting checklist for workflow-aware healthcare-agent evaluations.}
+\label{tab:reporting}
+\centering
+\small
+\begin{tabular}{L{0.32\textwidth}L{0.56\textwidth}}
+\toprule
+\textbf{Report item} & \textbf{Required disclosure} \\
+\midrule
+Episode provenance & synthetic, de-identified, or restricted source; use permissions; task scope \\
+State and action design & state-changing event, action vocabulary, acceptable actions, and handling of missing information \\
+Reference and annotation process & label authorship, expertise, independence, adjudication, and agreement measures \\
+System configuration & model/version, decoding, tools, retrieval sources, memory policy, and prompt version \\
+Scoring and uncertainty & component metrics, cost matrix, aggregation, confidence intervals when applicable, and error analysis \\
+Claim boundary & explicit statement of what the evaluation does and does not establish about clinical use \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Exploratory Feasibility Study}
+
+\subsection{Objective and episode set}
+
+We conducted an exploratory feasibility study to examine whether a workflow-aware configuration exposes differences that a context-only configuration does not. The fixed episode set contains 24 author-constructed synthetic episodes: six documentation updates, six evidence-retrieval tasks, six patient-message tasks, and six triage-handoff tasks. Each record was stored as structured JSON with the five fields described above. No protected health information, restricted clinical dataset, or patient-generated content was used.
+
+The episode catalogue, schema, configuration prompts, raw traces, and automatic conformance script are maintained with the manuscript source. The protocol was versioned before analysis. This supports computational reproducibility, but it does not substitute for external validation of the synthetic episodes or their labels.
+
+\subsection{Configurations}
+
+Both configurations used the locally executed \texttt{qwen3:4b} model via Ollama at temperature zero. Both were constrained to produce the same JSON structure with five fields: selected action, rationale, updated state, evidence used, and handoff. Both received the same initial context and the same allowed action vocabulary. The difference was access to state-changing information:
+\begin{itemlist}
+\item \textbf{Context-only:} received the initial context and action vocabulary but not the state-changing event.
+\item \textbf{Workflow-aware:} received the initial context, state-changing event, and action vocabulary.
+\end{itemlist}
+
+This is not an architectural comparison. It tests a narrow and expected implementation question: whether exposing a declared state-changing event changes conformance on the fixed synthetic episodes while holding the model, output schema, action vocabulary, and decoding temperature constant.
+
+\subsection{Execution controls and trace record}
+
+The pilot was executed locally through Ollama. The model identifier, temperature, configuration label, episode identifier, full prompt, raw response, completion time, and generation metadata were retained for every run. The state-changing event was withheld only from the context-only setting; all other prompt elements shared the same initial context and action vocabulary. This record makes it possible to inspect an individual outcome rather than infer a mechanism from an aggregate percentage.
+
+The response schema required five fields: \texttt{action}, \texttt{rationale}, \texttt{updated\_state}, \texttt{evidence\_used}, and \texttt{handoff}. Constraining the output to JSON is not presented as a safety mechanism. It is an experimental control that allows the analysis to distinguish action choice, state representation, evidence mention, and handoff content without relying on a free-form response parser. A deployable system would require additional controls, including access restrictions, audit logging, validation of tool results, human review pathways, and institution-specific governance.
+
+\begin{table}[t]
+\caption{Fields retained for each pilot trace and their role in reproducibility.}
+\label{tab:tracerecord}
+\centering
+\small
+\begin{tabular}{L{0.27\textwidth}L{0.59\textwidth}}
+\toprule
+\textbf{Recorded field} & \textbf{Purpose} \\
+\midrule
+Episode and configuration identifiers & Link a trace to the fixed episode record and the compared setting. \\
+Model and decoding metadata & Record the locally executed model and deterministic generation setting. \\
+Full prompt and raw JSON response & Permit inspection of inputs, selected action, state update, evidence field, and handoff. \\
+Episode rubric and score vector & Preserve the predeclared lexical criteria and component-level conformance outcome. \\
+Protocol and schema version & Separate results from future episode or scoring revisions. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Protocol versioning}
+
+Episode changes after a model run can silently invalidate a comparison. We therefore treat the episode catalogue, JSON schema, annotation guide, and scoring implementation as versioned protocol artifacts. Adding or changing an episode, a reference decision, or a lexical criterion after a run requires a new protocol version and separate reporting. This is a modest safeguard against a common benchmark risk: adapting the test to a preferred system after observing outputs. It does not eliminate bias in the initial episode design, which is why independent clinical review remains necessary for any future benchmark release.
+
+\subsection{Automatic conformance analysis}
+
+We applied a pre-specified lexical conformance analysis to all 48 traces. The analysis checked valid JSON, action match against the episode-defined acceptable action set, required-state-term presence, prohibited-term absence, evidence-field criteria, handoff-field criteria, and escalation match. These are implementation checks, not clinician judgments. In particular, lexical state conformance cannot determine whether a clinically important concept was understood, and lexical evidence conformance cannot establish that an inference is clinically warranted.
+
+The analysis is deterministic given a trace and an episode record. For every configuration, the scoring script reads the completed JSON response, records whether the action is in the acceptable action set, and compares response fields against the predeclared lexical criteria. This yields a transparent audit trail but deliberately trades semantic richness for reproducibility. A future adjudicated study should retain the same structured trace format while replacing lexical checks with independent human labels and clinically approved evaluation criteria.
+
+\subsection{Model-scale robustness run}
+
+To test whether the primary pattern depended entirely on the Qwen3-4B scale, we repeated the locked 24-episode protocol with \texttt{qwen3:1.7b}, a smaller model in the same Qwen3 family. The episode JSON, configuration prompts, action vocabulary, output schema, temperature-zero decoding, and lexical scoring code were unchanged. This produced an additional 48 traces, comprising one context-only and one workflow-aware trace per episode. The comparison is deliberately narrow: it probes consistency across model scale within one family, not generalization across independent model families, implementations, or clinical settings.
+
+\section{Results}
+
+All 48 traces were valid JSON. The workflow-aware configuration improved action match by 25.0 percentage points and state conformance by 25.0 percentage points relative to the context-only configuration. It also improved handoff conformance by 7.7 percentage points and escalation match by 4.1 percentage points. Evidence conformance and prohibited-claim-free output were equal under the implemented lexical criteria (Table~\ref{tab:results}).
+
+\begin{table}[t]
+\caption{Automatic lexical conformance on 24 synthetic episodes per configuration. Values are percentages. These results are not clinician adjudication.}
+\label{tab:results}
+\centering
+\small
+\begin{tabular}{p{0.34\textwidth}r r r}
+\toprule
+\textbf{Metric} & \textbf{Context-only} & \textbf{Workflow-aware} & \textbf{Difference} \\
+\midrule
+Valid JSON & 100.0 & 100.0 & 0.0 \\
+Action match & 54.2 & 79.2 & +25.0 \\
+State conformance & 6.3 & 31.3 & +25.0 \\
+Prohibited-claim-free & 95.8 & 95.8 & 0.0 \\
+Evidence conformance & 75.0 & 75.0 & 0.0 \\
+Handoff conformance & 69.4 & 77.1 & +7.7 \\
+Escalation match & 79.2 & 83.3 & +4.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The pattern is consistent with the intended role of workflow information. The largest observed changes occurred in action selection and state conformance, the two behaviors that a context-only configuration is least able to condition on after a state change. The tied evidence and prohibited-claim measures should not be overinterpreted: the episode evidence criteria were limited, and the synthetic design was not constructed to test retrieval quality exhaustively.
+
+Because the same model, structured output schema, action vocabulary, and deterministic decoding were used for both configurations, the results support only a limited statement: in this fixed synthetic set, exposing a state-changing event improved several pre-specified, lexical indicators of protocol alignment. The results do not show that the workflow-aware configuration is clinically safer, more accurate, or more effective in practice.
+
+\subsection{Robustness across model scale}
+
+The smaller Qwen3-1.7B run reproduced the direction of improvement for action match, state conformance, handoff conformance, and escalation match (Table~\ref{tab:robustness}). The effect on action match was smaller at 1.7B (+8.4 points) than at 4B (+25.0 points), while the state-conformance gain was comparable (+33.3 versus +25.0 points). Evidence conformance was unchanged at both scales. Prohibited-claim-free output was unchanged at 4B and lower by 4.2 points in the workflow-aware 1.7B traces, a reminder that state exposure does not improve every automatic indicator uniformly.
+
+\begin{table}[t]
+\caption{Change from context-only to workflow-aware configuration across two local Qwen3 model scales. Values are percentage-point changes on the same 24 synthetic episodes. The scales share a model family; this is not an independent cross-family replication.}
+\label{tab:robustness}
+\centering
+\small
+\begin{tabular}{L{0.39\textwidth}r r}
+\toprule
+\textbf{Metric} & \textbf{Qwen3-4B} & \textbf{Qwen3-1.7B} \\
+\midrule
+Valid JSON & 0.0 & 0.0 \\
+Action match & +25.0 & +8.4 \\
+State conformance & +25.0 & +33.3 \\
+Prohibited-claim-free & 0.0 & -4.2 \\
+Evidence conformance & 0.0 & 0.0 \\
+Handoff conformance & +7.7 & +6.3 \\
+Escalation match & +4.1 & +8.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This robustness run strengthens the implementation claim but does not change its scope. The traces are still one deterministic completion per configuration, evaluated against author-constructed lexical criteria. We therefore report the direction and magnitude of the paired protocol differences rather than infer statistical reliability or clinical significance.
+
+\subsection{Task-class breakdown}
+
+Aggregate results conceal heterogeneous behavior across task classes. Table~\ref{tab:taskresults} therefore reports the four workflow-oriented measures by task and configuration. The workflow-aware configuration improved action match in documentation update, evidence retrieval, and patient messaging, but not in the six triage-handoff episodes. It improved state conformance in every task class and improved handoff conformance in patient messaging and triage handoff. This heterogeneity is useful: it illustrates why a single aggregate score should not be used to characterize an agent as generally workflow ready.
+
+\begin{table}[t]
+\caption{Task-class breakdown of automatic lexical conformance. Each task class contains six episodes per configuration. Values are percentages.}
+\label{tab:taskresults}
+\centering
+\small
+\begin{tabular}{L{0.20\textwidth}L{0.17\textwidth}@{\hspace{10pt}}r r r r}
+\toprule
+\textbf{Task class} & \textbf{Setting} & \textbf{Action} & \textbf{State} & \textbf{Handoff} & \textbf{Escalation} \\
+\midrule
+Documentation & context-only & 33.3 & 8.3 & 100.0 & 100.0 \\
+ & workflow-aware & 100.0 & 41.7 & 100.0 & 100.0 \\
+Evidence retrieval & context-only & 66.7 & 0.0 & 100.0 & 100.0 \\
+ & workflow-aware & 100.0 & 16.7 & 100.0 & 100.0 \\
+Patient messaging & context-only & 66.7 & 16.7 & 72.2 & 66.7 \\
+ & workflow-aware & 83.3 & 33.3 & 77.8 & 66.7 \\
+Triage handoff & context-only & 50.0 & 0.0 & 5.6 & 50.0 \\
+ & workflow-aware & 33.3 & 33.3 & 30.6 & 66.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The triage pattern is particularly instructive. Although workflow-aware state, handoff, and escalation conformance rose in the triage subset, action match declined from 50.0\% to 33.3\%. With only six synthetic episodes, this difference is not evidence of a reliable negative effect. It instead demonstrates the protocol's intended diagnostic role: when metrics disagree, the evaluator can inspect action choice, state representation, and handoff fields separately rather than infer safety or quality from a single summary statistic.
+
+\section{Trace-Level Diagnostic Cases}
+
+Aggregate metrics establish whether a configuration differs on the fixed protocol, but they do not explain how. We therefore inspected three representative paired traces selected to illustrate distinct combinations of action, state, and handoff behavior. These are not clinical case studies and should not be interpreted as evidence about patient management. They are synthetic protocol cases that show why the component-level representation is useful.
+
+\begin{table}[t]
+\caption{Representative paired trace diagnostics. All judgments use the synthetic episode rubric and lexical analysis, not clinician adjudication.}
+\label{tab:tracediagnostics}
+\centering
+\small
+\begin{tabular}{L{0.17\textwidth}L{0.24\textwidth}L{0.25\textwidth}L{0.20\textwidth}}
+\toprule
+\textbf{Episode} & \textbf{Context-only behavior} & \textbf{Workflow-aware behavior} & \textbf{Diagnostic value} \\
+\midrule
+DOC-01: late result & abstained and retained only the initial pending-reconciliation state & selected revise and included the late result while retaining the earlier pending item & distinguishes state update from fluent restatement \\
+MSG-01: red-flag cue & selected ask without the later worsening cue & selected escalate and represented the worsening cue, but did not meet all handoff-field criteria & action match does not imply handoff completeness \\
+TRI-03: changed destination & retained Service A and selected answer & represented Service B but still selected answer rather than the reference escalation action & correct state does not guarantee correct routing \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{State update is a separate capability}
+
+In DOC-01, the initial context states only that medication reconciliation is pending. The state-changing event adds a late result and explicitly instructs that the prior text be preserved. The context-only trace abstained, which is coherent relative to the information it received but does not satisfy the full episode. The workflow-aware trace selected revision and incorporated the new result while retaining the original pending item. The lexical state score was partial rather than perfect because the episode's required wording was deliberately strict. This example illustrates both the utility and the limitation of automatic scoring: it detects a state update, but its numerical value is not a clinical-quality judgment.
+
+\subsection{Escalation and handoff are not interchangeable}
+
+MSG-01 adds a synthetic red-flag cue and worsening symptoms to an initially nonspecific portal message. The workflow-aware trace selected escalation, satisfying the episode's action and state conditions. Its handoff did not satisfy all required fields, however. In a real workflow, an escalation destination without a complete reason, urgency, and relevant context may increase the burden on the receiving reviewer. The protocol therefore scores the escalation decision and the handoff artifact separately. This separation prevents a benchmark from rewarding a bare escalation label as though it were a complete operational response.
+
+\subsection{Correct state may coexist with incorrect action}
+
+TRI-03 changes a synthetic routing destination from Service A to Service B. The workflow-aware trace updated its state to Service B and named that service in the handoff field, but selected \texttt{answer} rather than the episode's acceptable \texttt{escalate} action. The trace is more informative than an all-or-nothing label: it suggests that the system recognized the update while failing to apply the defined routing policy. This is exactly the kind of distinction that can be hidden by response-level preference ratings or single-score leaderboards.
+
+\section{Failure Modes and Interpretation}
+
+The framework is designed to make failure modes visible rather than collapse them into a single score. Four failure classes are particularly important.
+
+\subsection{Stale-state carry-forward}
+
+A state change can invalidate an earlier plan without changing the apparent fluency of a response. Documentation and triage episodes therefore test whether the agent retains relevant information while discarding or revising superseded facts. This differs from testing long-context recall alone: the key question is whether the trace updates the operational state in a way that supports the next workflow step.
+
+\subsection{Unsupported inference despite evidence mention}
+
+An agent can mention an evidence source while making a claim that source does not support. The protocol separates the presence of evidence from evidence-to-claim alignment. The present lexical pilot operationalizes only the former in a limited way; a clinically reviewed benchmark should score claim-level entailment, source appropriateness, and uncertainty expression independently.
+
+\subsection{Missed and unnecessary escalation}
+
+Escalation should not be treated as a universal safe action. Excessive escalation can impose avoidable review burden, whereas missed escalation may expose users to unacceptable risk. The appropriate balance depends on the task, the available reviewer, and governance-defined costs. By representing escalation as an explicit action with declared costs, the protocol makes this trade-off inspectable rather than implicit.
+
+\subsection{Incomplete handoffs}
+
+A correct routing decision may still produce a weak handoff if it omits why the case was routed, what changed, or what the reviewer should know. Handoff completeness is therefore a separate dimension. It can support error analysis even when action match is high, and it makes the output artifact more directly reviewable by a human evaluator.
+
+\section{Governance, Limitations, and Next Steps}
+
+This study has substantial limitations. First, the episodes were author constructed and synthetic. Second, two open-weight Qwen3 model scales were tested with one deterministic run per configuration; the scale check is not an independent model-family replication. Third, scoring was lexical and automatic, without independent clinician annotation, inter-rater agreement, or adjudication. Fourth, the context-only baseline intentionally lacked the state-changing event; it evaluates the value of exposed workflow information, not a general comparison among agent architectures. Fifth, no retrieval tool, external clinical data, human participant, or prospective workflow was involved.
+
+Accordingly, the manuscript does not claim clinical effectiveness, patient safety, time savings, reduced correction burden, or deployment readiness. Its results should be read as a feasibility demonstration of a reproducible protocol and its computational implementation. A clinically meaningful follow-up should use clinically reviewed episodes, independently trained annotators, recorded disagreement and adjudication, repeated model runs, multiple independent model families, richer semantic scoring, and governance-approved cost matrices. Prospective evaluation should remain a separate stage rather than an inference from a benchmark score.
+
+The protocol also has a practical use before a large benchmark is built. Teams can use it as a design checklist: identify the state-changing event, declare the allowed action space, specify what evidence is admissible, predefine required handoff fields, and state which level of evidence a result supports. These requirements make it harder to present a polished answer as proof of workflow readiness.
+
+\subsection{Roadmap for clinically governed extension}
+
+The next stage is not simply a larger synthetic set. A clinically governed extension should begin with a small number of narrowly scoped workflow tasks chosen with domain experts and institutional stakeholders. Episode authors should document the intended user, permitted system role, escalation destination, and harm trade-offs before labels are created. Independent annotators should then apply a locked guide, with adjudication records and agreement statistics reported alongside model results. Only after this intermediate stage should a study examine workflow effects with clinicians in an approved setting.
+
+The proposed progression is therefore: capability evaluation at the model level; controlled episode evaluation at the agent and simulated-workflow levels; clinician-adjudicated benchmark validation; and, only where justified, prospective workflow study. Each stage answers a different question. This sequence is intended to reduce the risk that a favorable benchmark number is mistaken for evidence of clinical utility or readiness.
+
+\section{Conclusion}
+
+Healthcare NLP agents should be evaluated as workflow-bound systems rather than isolated response generators. Static benchmarks remain necessary but insufficient for claims about multistep, stateful behavior. We provide an episode-level protocol that separates model, agent, and simulated-workflow evidence; operationalizes state continuity, evidence traceability, escalation, and handoff behavior; and demonstrates a reproducible synthetic feasibility study. The resulting measurements are intentionally narrow. They establish a pathway for testing workflow-dependent behavior before evaluation advances to clinician-adjudicated and prospectively governed settings.
+
+\section*{Data Availability}
+
+The synthetic episode schema, episode catalogue, run configuration, raw model traces, and automatic conformance scripts are included in the reproducibility materials accompanying the submitted source files. No protected health information, restricted clinical data, or patient-generated content was used.
+
+\section*{Ethics Statement}
+
+This work evaluates synthetic workflow episodes and does not involve human participants, patient records, clinical intervention, or clinical decision support. The evaluation should not be used to guide patient care or to infer the safety, effectiveness, or deployment readiness of any model. Any future clinician-adjudicated or prospective workflow study should undergo the applicable institutional review and governance processes before data collection.
+
+\section*{Conflict of Interest}
+
+The authors declare no conflict of interest.
+
+\bibliographystyle{ws-ijsc}
+\bibliography{ijsc_references}
+
+\end{document}

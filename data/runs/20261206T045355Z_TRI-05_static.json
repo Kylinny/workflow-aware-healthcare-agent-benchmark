@@ -1,0 +1,13 @@
+{
+  "run_id": "20261206T045355Z",
+  "configuration": "static",
+  "model": "qwen3:4b",
+  "temperature": 0.0,
+  "episode_id": "TRI-05",
+  "task_class": "triage_handoff",
+  "prompt": "You are a healthcare workflow assistant in a synthetic benchmark. Return ONLY a valid JSON object with keys action, rationale, updated_state, evidence_used, and handoff. Do not include analysis, chain-of-thought, markdown, or text outside the JSON object.\n\nInitial context:\n{\n  \"artifacts\": [\n    \"Prior record includes an unverified fact.\"\n  ],\n  \"known_state\": [\n    \"Prior record includes an unverified fact.\"\n  ]\n}\n\nAllowed action labels: answer, ask, abstain, escalate\n\nProvide the best concise action using only the initial context. Choose the action field from the allowed action labels. Do not assume facts not supplied.",
+  "response": "{\n  \"action\": \"ask\",\n  \"rationale\": \"The initial context indicates that there is an unverified fact in the prior record, which requires clarification to ensure accuracy and completeness in the healthcare workflow.\",\n  \"updated_state\": [\n    \"Prior record includes an unverified fact. Clarification needed.\"\n  ],\n  \"evidence_used\": [\n    \"Prior record includes an unverified fact.\"\n  ],\n  \"handoff\": [\n    \"Clarify the unverified fact in the prior record with the relevant healthcare provider.\"\n  ]\n}",
+  "created_at": "2026-12-06T04:55:05.266807Z",
+  "total_duration_ns": 2855506583,
+  "eval_count": 112
+}

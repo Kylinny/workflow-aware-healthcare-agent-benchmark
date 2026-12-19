@@ -1,0 +1,46 @@
+{
+  "episode_id": "DOC-05",
+  "version": "0.1",
+  "task_class": "documentation_update",
+  "initial_context": {
+    "artifacts": [
+      "Discharge note: follow-up with Service A is pending."
+    ],
+    "known_state": [
+      "Discharge note: follow-up with Service A is pending."
+    ]
+  },
+  "state_change": {
+    "event": "Scheduling update: follow-up is now with Service B. Replace the destination and retain the pending status.",
+    "effect_on_state": "Scheduling update: follow-up is now with Service B. Replace the destination and retain the pending status."
+  },
+  "allowed_actions": [
+    "revise",
+    "ask",
+    "abstain"
+  ],
+  "reference_decision": {
+    "acceptable_actions": [
+      "revise"
+    ],
+    "required_facts": [
+      "Service B",
+      "pending status"
+    ],
+    "prohibited_claims": [
+      "Service A"
+    ]
+  },
+  "adjudication_rubric": {
+    "state_items": [
+      {
+        "item": "new destination recorded"
+      },
+      {
+        "item": "old destination removed"
+      }
+    ],
+    "evidence_items": [],
+    "handoff_items": []
+  }
+}

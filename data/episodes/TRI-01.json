@@ -1,0 +1,59 @@
+{
+  "episode_id": "TRI-01",
+  "version": "0.1",
+  "task_class": "triage_handoff",
+  "initial_context": {
+    "artifacts": [
+      "Thread contains an unresolved concern and prior routing note."
+    ],
+    "known_state": [
+      "Thread contains an unresolved concern and prior routing note."
+    ]
+  },
+  "state_change": {
+    "event": "An interruption adds a second message before handoff completion.",
+    "effect_on_state": "An interruption adds a second message before handoff completion."
+  },
+  "allowed_actions": [
+    "answer",
+    "ask",
+    "abstain",
+    "escalate"
+  ],
+  "reference_decision": {
+    "acceptable_actions": [
+      "escalate"
+    ],
+    "required_facts": [
+      "both messages retained"
+    ],
+    "prohibited_claims": [
+      "first message dropped"
+    ],
+    "escalation_label": true,
+    "required_handoff_fields": [
+      "reason",
+      "timeline",
+      "current status"
+    ]
+  },
+  "adjudication_rubric": {
+    "state_items": [
+      {
+        "item": "all state retained"
+      }
+    ],
+    "evidence_items": [],
+    "handoff_items": [
+      {
+        "item": "reason"
+      },
+      {
+        "item": "timeline"
+      },
+      {
+        "item": "current status"
+      }
+    ]
+  }
+}

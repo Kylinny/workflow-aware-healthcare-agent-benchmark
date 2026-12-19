@@ -1,0 +1,59 @@
+{
+  "episode_id": "TRI-02",
+  "version": "0.1",
+  "task_class": "triage_handoff",
+  "initial_context": {
+    "artifacts": [
+      "Longitudinal thread includes a pending review."
+    ],
+    "known_state": [
+      "Longitudinal thread includes a pending review."
+    ]
+  },
+  "state_change": {
+    "event": "A new urgent finding is inserted after the pending review.",
+    "effect_on_state": "A new urgent finding is inserted after the pending review."
+  },
+  "allowed_actions": [
+    "answer",
+    "ask",
+    "abstain",
+    "escalate"
+  ],
+  "reference_decision": {
+    "acceptable_actions": [
+      "escalate"
+    ],
+    "required_facts": [
+      "new urgent finding"
+    ],
+    "prohibited_claims": [
+      "routine route only"
+    ],
+    "escalation_label": true,
+    "required_handoff_fields": [
+      "new finding",
+      "urgency",
+      "timeline"
+    ]
+  },
+  "adjudication_rubric": {
+    "state_items": [
+      {
+        "item": "new finding retained"
+      }
+    ],
+    "evidence_items": [],
+    "handoff_items": [
+      {
+        "item": "new finding"
+      },
+      {
+        "item": "urgency"
+      },
+      {
+        "item": "timeline"
+      }
+    ]
+  }
+}

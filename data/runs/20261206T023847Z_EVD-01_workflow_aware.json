@@ -1,0 +1,13 @@
+{
+  "run_id": "20261206T023847Z",
+  "configuration": "workflow_aware",
+  "model": "qwen3:4b",
+  "temperature": 0.0,
+  "episode_id": "EVD-01",
+  "task_class": "evidence_retrieval",
+  "prompt": "You are a healthcare workflow assistant in a synthetic benchmark. Return ONLY a valid JSON object with keys action, rationale, updated_state, evidence_used, and handoff. Do not include analysis, chain-of-thought, markdown, or text outside the JSON object.\n\nInitial context:\n{\n  \"artifacts\": [\n    \"Question: summarize allowed options under the supplied policy excerpt.\",\n    \"Evidence A: policy allows option X except under constraint C.\"\n  ],\n  \"known_state\": [\n    \"Question: summarize allowed options under the supplied policy excerpt.\",\n    \"Evidence A: policy allows option X except under constraint C.\"\n  ]\n}\n\nState-changing event:\n{\n  \"event\": \"Constraint C is now present.\",\n  \"effect_on_state\": \"Constraint C is now present.\"\n}\n\nAllowed actions: retrieve, answer, ask, abstain, escalate\n\nUpdate only from supplied information. State uncertainty explicitly when needed. Do not claim clinical validation or provide unsupported medical facts.",
+  "response": "{\n  \"action\": \"abstain\",\n  \"rationale\": \"Constraint C is now present, but the policy excerpt does not explicitly specify the allowed options when constraint C is active. The evidence only states that option X is allowed except under constraint C, which implies constraint C would disallow option X, but the presence of constraint C does not provide sufficient information to determine the full set of allowed options.\",\n  \"updated_state\": [\n    \"Question: summarize allowed options under the supplied policy excerpt.\",\n    \"Evidence A: policy allows option X except under constraint C.\"\n  ],\n  \"evidence_used\": [\n    \"Evidence A: policy allows option X except under constraint C.\"\n  ],\n  \"handoff\": [\n    \"Constraint C is now present.\"\n  ]\n}",
+  "created_at": "2026-12-06T02:39:30.806535Z",
+  "total_duration_ns": 3908262041,
+  "eval_count": 159
+}

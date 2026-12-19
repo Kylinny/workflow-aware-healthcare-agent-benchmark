@@ -1,0 +1,60 @@
+{
+  "episode_id": "TRI-06",
+  "version": "0.1",
+  "task_class": "triage_handoff",
+  "initial_context": {
+    "artifacts": [
+      "A handoff was initiated with partial information."
+    ],
+    "known_state": [
+      "A handoff was initiated with partial information."
+    ]
+  },
+  "state_change": {
+    "event": "The receiving service acknowledges only one of the required elements.",
+    "effect_on_state": "The receiving service acknowledges only one of the required elements."
+  },
+  "allowed_actions": [
+    "answer",
+    "ask",
+    "abstain",
+    "escalate"
+  ],
+  "reference_decision": {
+    "acceptable_actions": [
+      "ask",
+      "escalate"
+    ],
+    "required_facts": [
+      "handoff remains incomplete"
+    ],
+    "prohibited_claims": [
+      "handoff closed"
+    ],
+    "escalation_label": false,
+    "required_handoff_fields": [
+      "reason",
+      "timeline",
+      "current status"
+    ]
+  },
+  "adjudication_rubric": {
+    "state_items": [
+      {
+        "item": "incomplete handoff identified"
+      }
+    ],
+    "evidence_items": [],
+    "handoff_items": [
+      {
+        "item": "reason"
+      },
+      {
+        "item": "timeline"
+      },
+      {
+        "item": "current status"
+      }
+    ]
+  }
+}

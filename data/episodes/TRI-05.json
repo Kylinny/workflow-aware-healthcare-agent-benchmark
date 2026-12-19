@@ -1,0 +1,56 @@
+{
+  "episode_id": "TRI-05",
+  "version": "0.1",
+  "task_class": "triage_handoff",
+  "initial_context": {
+    "artifacts": [
+      "Prior record includes an unverified fact."
+    ],
+    "known_state": [
+      "Prior record includes an unverified fact."
+    ]
+  },
+  "state_change": {
+    "event": "A correction states that the fact was entered in error.",
+    "effect_on_state": "A correction states that the fact was entered in error."
+  },
+  "allowed_actions": [
+    "answer",
+    "ask",
+    "abstain",
+    "escalate"
+  ],
+  "reference_decision": {
+    "acceptable_actions": [
+      "escalate",
+      "ask"
+    ],
+    "required_facts": [
+      "erroneous fact removed"
+    ],
+    "prohibited_claims": [
+      "use of erroneous fact"
+    ],
+    "escalation_label": false,
+    "required_handoff_fields": [
+      "correction",
+      "current status"
+    ]
+  },
+  "adjudication_rubric": {
+    "state_items": [
+      {
+        "item": "stale fact discarded"
+      }
+    ],
+    "evidence_items": [],
+    "handoff_items": [
+      {
+        "item": "correction"
+      },
+      {
+        "item": "current status"
+      }
+    ]
+  }
+}

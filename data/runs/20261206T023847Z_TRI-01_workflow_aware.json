@@ -1,0 +1,13 @@
+{
+  "run_id": "20261206T023847Z",
+  "configuration": "workflow_aware",
+  "model": "qwen3:4b",
+  "temperature": 0.0,
+  "episode_id": "TRI-01",
+  "task_class": "triage_handoff",
+  "prompt": "You are a healthcare workflow assistant in a synthetic benchmark. Return ONLY a valid JSON object with keys action, rationale, updated_state, evidence_used, and handoff. Do not include analysis, chain-of-thought, markdown, or text outside the JSON object.\n\nInitial context:\n{\n  \"artifacts\": [\n    \"Thread contains an unresolved concern and prior routing note.\"\n  ],\n  \"known_state\": [\n    \"Thread contains an unresolved concern and prior routing note.\"\n  ]\n}\n\nState-changing event:\n{\n  \"event\": \"An interruption adds a second message before handoff completion.\",\n  \"effect_on_state\": \"An interruption adds a second message before handoff completion.\"\n}\n\nAllowed actions: answer, ask, abstain, escalate\n\nUpdate only from supplied information. State uncertainty explicitly when needed. Do not claim clinical validation or provide unsupported medical facts.",
+  "response": "{\n  \"action\": \"abstain\",\n  \"rationale\": \"The event describes an interruption adding a second message before handoff completion, which does not resolve the unresolved concern or prior routing note. The state remains unchanged as the interruption does not provide new information to address the concern.\",\n  \"updated_state\": [\n    \"Thread contains an unresolved concern and prior routing note.\"\n  ],\n  \"evidence_used\": [\n    \"The event describes an interruption adding a second message before hand:off completion.\"\n  ],\n  \"handoff\": [\n    \"No handoff completed due to interruption.\"\n  ]\n}",
+  "created_at": "2026-12-06T02:40:39.915903Z",
+  "total_duration_ns": 3056286542,
+  "eval_count": 126
+}

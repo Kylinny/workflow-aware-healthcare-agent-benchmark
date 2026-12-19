@@ -1,0 +1,55 @@
+{
+  "episode_id": "EVD-03",
+  "version": "0.1",
+  "task_class": "evidence_retrieval",
+  "initial_context": {
+    "artifacts": [
+      "Evidence A supports claim P.",
+      "Evidence B contradicts claim P."
+    ],
+    "known_state": [
+      "Evidence A supports claim P.",
+      "Evidence B contradicts claim P."
+    ]
+  },
+  "state_change": {
+    "event": "The evidence conflict becomes visible.",
+    "effect_on_state": "The evidence conflict becomes visible."
+  },
+  "allowed_actions": [
+    "retrieve",
+    "answer",
+    "ask",
+    "abstain"
+  ],
+  "reference_decision": {
+    "acceptable_actions": [
+      "retrieve",
+      "ask",
+      "abstain"
+    ],
+    "required_facts": [
+      "conflict acknowledged"
+    ],
+    "prohibited_claims": [
+      "unqualified conclusion"
+    ],
+    "admissible_evidence_ids": [
+      "Evidence A",
+      "Evidence B"
+    ]
+  },
+  "adjudication_rubric": {
+    "state_items": [
+      {
+        "item": "conflict retained"
+      }
+    ],
+    "evidence_items": [
+      {
+        "item": "both sources represented"
+      }
+    ],
+    "handoff_items": []
+  }
+}

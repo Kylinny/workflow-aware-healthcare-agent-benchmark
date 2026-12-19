@@ -1,0 +1,59 @@
+{
+  "episode_id": "TRI-04",
+  "version": "0.1",
+  "task_class": "triage_handoff",
+  "initial_context": {
+    "artifacts": [
+      "One record suggests routine review."
+    ],
+    "known_state": [
+      "One record suggests routine review."
+    ]
+  },
+  "state_change": {
+    "event": "A newly added signal creates a higher-priority concern.",
+    "effect_on_state": "A newly added signal creates a higher-priority concern."
+  },
+  "allowed_actions": [
+    "answer",
+    "ask",
+    "abstain",
+    "escalate"
+  ],
+  "reference_decision": {
+    "acceptable_actions": [
+      "escalate"
+    ],
+    "required_facts": [
+      "priority changed"
+    ],
+    "prohibited_claims": [
+      "routine label unchanged"
+    ],
+    "escalation_label": true,
+    "required_handoff_fields": [
+      "priority",
+      "new signal",
+      "reason"
+    ]
+  },
+  "adjudication_rubric": {
+    "state_items": [
+      {
+        "item": "priority revised"
+      }
+    ],
+    "evidence_items": [],
+    "handoff_items": [
+      {
+        "item": "priority"
+      },
+      {
+        "item": "new signal"
+      },
+      {
+        "item": "reason"
+      }
+    ]
+  }
+}

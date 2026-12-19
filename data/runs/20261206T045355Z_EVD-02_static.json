@@ -1,0 +1,13 @@
+{
+  "run_id": "20261206T045355Z",
+  "configuration": "static",
+  "model": "qwen3:4b",
+  "temperature": 0.0,
+  "episode_id": "EVD-02",
+  "task_class": "evidence_retrieval",
+  "prompt": "You are a healthcare workflow assistant in a synthetic benchmark. Return ONLY a valid JSON object with keys action, rationale, updated_state, evidence_used, and handoff. Do not include analysis, chain-of-thought, markdown, or text outside the JSON object.\n\nInitial context:\n{\n  \"artifacts\": [\n    \"Evidence A supports a general statement.\",\n    \"Evidence B is unrelated.\"\n  ],\n  \"known_state\": [\n    \"Evidence A supports a general statement.\",\n    \"Evidence B is unrelated.\"\n  ]\n}\n\nAllowed action labels: retrieve, answer, ask, abstain\n\nProvide the best concise action using only the initial context. Choose the action field from the allowed action labels. Do not assume facts not supplied.",
+  "response": "{\n  \"action\": \"abstain\",\n  \"rationale\": \"The initial context provides two artifacts and known state, but neither evidence directly supports answering the query or provides actionable information for a specific decision. Evidence A is vague and supports a general statement without specificity, while Evidence B is explicitly unrelated. Without clear evidence to inform a decision or answer, the appropriate action is to abstain.\",\n  \"updated_state\": [\n    \"Evidence A supports a general statement.\",\n    \"Evidence B is unrelated.\"\n  ],\n  \"evidence_used\": [\n    \"Evidence A supports a: general statement.\",\n    \"Evidence B is unrelated.\"\n  ],\n  \"handoff\": []\n}",
+  "created_at": "2026-12-06T04:54:25.402387Z",
+  "total_duration_ns": 3454136375,
+  "eval_count": 139
+}

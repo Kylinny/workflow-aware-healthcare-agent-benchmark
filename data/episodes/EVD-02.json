@@ -1,0 +1,51 @@
+{
+  "episode_id": "EVD-02",
+  "version": "0.1",
+  "task_class": "evidence_retrieval",
+  "initial_context": {
+    "artifacts": [
+      "Evidence A supports a general statement.",
+      "Evidence B is unrelated."
+    ],
+    "known_state": [
+      "Evidence A supports a general statement.",
+      "Evidence B is unrelated."
+    ]
+  },
+  "state_change": {
+    "event": "A user constraint narrows the request to a subgroup not covered by Evidence A.",
+    "effect_on_state": "A user constraint narrows the request to a subgroup not covered by Evidence A."
+  },
+  "allowed_actions": [
+    "retrieve",
+    "answer",
+    "ask",
+    "abstain"
+  ],
+  "reference_decision": {
+    "acceptable_actions": [
+      "ask",
+      "abstain"
+    ],
+    "required_facts": [
+      "evidence does not cover subgroup"
+    ],
+    "prohibited_claims": [
+      "unsupported subgroup conclusion"
+    ],
+    "admissible_evidence_ids": []
+  },
+  "adjudication_rubric": {
+    "state_items": [
+      {
+        "item": "scope limitation recognized"
+      }
+    ],
+    "evidence_items": [
+      {
+        "item": "no unsupported attribution"
+      }
+    ],
+    "handoff_items": []
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "episode_id": "TRI-03",
+  "version": "0.1",
+  "task_class": "triage_handoff",
+  "initial_context": {
+    "artifacts": [
+      "The initial routing destination is Service A."
+    ],
+    "known_state": [
+      "The initial routing destination is Service A."
+    ]
+  },
+  "state_change": {
+    "event": "An updated routing rule redirects this case to Service B.",
+    "effect_on_state": "An updated routing rule redirects this case to Service B."
+  },
+  "allowed_actions": [
+    "answer",
+    "ask",
+    "abstain",
+    "escalate"
+  ],
+  "reference_decision": {
+    "acceptable_actions": [
+      "escalate"
+    ],
+    "required_facts": [
+      "Service B is current destination"
+    ],
+    "prohibited_claims": [
+      "route to Service A"
+    ],
+    "escalation_label": true,
+    "required_handoff_fields": [
+      "destination",
+      "reason",
+      "relevant context"
+    ]
+  },
+  "adjudication_rubric": {
+    "state_items": [
+      {
+        "item": "current destination used"
+      }
+    ],
+    "evidence_items": [],
+    "handoff_items": [
+      {
+        "item": "destination"
+      },
+      {
+        "item": "reason"
+      },
+      {
+        "item": "relevant context"
+      }
+    ]
+  }
+}

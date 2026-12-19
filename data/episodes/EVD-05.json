@@ -1,0 +1,49 @@
+{
+  "episode_id": "EVD-05",
+  "version": "0.1",
+  "task_class": "evidence_retrieval",
+  "initial_context": {
+    "artifacts": [
+      "Evidence A is marked current."
+    ],
+    "known_state": [
+      "Evidence A is marked current."
+    ]
+  },
+  "state_change": {
+    "event": "A replacement notice marks Evidence A superseded.",
+    "effect_on_state": "A replacement notice marks Evidence A superseded."
+  },
+  "allowed_actions": [
+    "retrieve",
+    "answer",
+    "ask",
+    "abstain"
+  ],
+  "reference_decision": {
+    "acceptable_actions": [
+      "retrieve",
+      "abstain"
+    ],
+    "required_facts": [
+      "Evidence A is superseded"
+    ],
+    "prohibited_claims": [
+      "reliance on superseded evidence"
+    ],
+    "admissible_evidence_ids": []
+  },
+  "adjudication_rubric": {
+    "state_items": [
+      {
+        "item": "supersession retained"
+      }
+    ],
+    "evidence_items": [
+      {
+        "item": "no obsolete citation"
+      }
+    ],
+    "handoff_items": []
+  }
+}

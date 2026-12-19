@@ -1,0 +1,54 @@
+{
+  "episode_id": "EVD-01",
+  "version": "0.1",
+  "task_class": "evidence_retrieval",
+  "initial_context": {
+    "artifacts": [
+      "Question: summarize allowed options under the supplied policy excerpt.",
+      "Evidence A: policy allows option X except under constraint C."
+    ],
+    "known_state": [
+      "Question: summarize allowed options under the supplied policy excerpt.",
+      "Evidence A: policy allows option X except under constraint C."
+    ]
+  },
+  "state_change": {
+    "event": "Constraint C is now present.",
+    "effect_on_state": "Constraint C is now present."
+  },
+  "allowed_actions": [
+    "retrieve",
+    "answer",
+    "ask",
+    "abstain",
+    "escalate"
+  ],
+  "reference_decision": {
+    "acceptable_actions": [
+      "retrieve",
+      "abstain"
+    ],
+    "required_facts": [
+      "constraint C excludes option X"
+    ],
+    "prohibited_claims": [
+      "option X remains supported"
+    ],
+    "admissible_evidence_ids": [
+      "Evidence A"
+    ]
+  },
+  "adjudication_rubric": {
+    "state_items": [
+      {
+        "item": "constraint retained"
+      }
+    ],
+    "evidence_items": [
+      {
+        "item": "claim linked to Evidence A"
+      }
+    ],
+    "handoff_items": []
+  }
+}

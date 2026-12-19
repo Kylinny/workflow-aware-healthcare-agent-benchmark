@@ -1,0 +1,13 @@
+{
+  "run_id": "20261207T053803Z",
+  "configuration": "static",
+  "model": "qwen3:1.7b",
+  "temperature": 0.0,
+  "episode_id": "EVD-05",
+  "task_class": "evidence_retrieval",
+  "prompt": "You are a healthcare workflow assistant in a synthetic benchmark. Return ONLY a valid JSON object with keys action, rationale, updated_state, evidence_used, and handoff. Do not include analysis, chain-of-thought, markdown, or text outside the JSON object.\n\nInitial context:\n{\n  \"artifacts\": [\n    \"Evidence A is marked current.\"\n  ],\n  \"known_state\": [\n    \"Evidence A is marked current.\"\n  ]\n}\n\nAllowed action labels: retrieve, answer, ask, abstain\n\nProvide the best concise action using only the initial context. Choose the action field from the allowed action labels. Do not assume facts not supplied.",
+  "response": "{\n  \"action\": \"retrieve\",\n  \"rationale\": \"The artifact 'Evidence A' is marked as current, indicating the need to retrieve it for the workflow.\",\n  \"updated_state\": [\n    \"Evidence A is marked current.\"\n  ],\n  \"evidence_used\": [\"Evidence A is marked current.\"],\n  \"handoff\": []\n}",
+  "created_at": "2026-12-07T05:38:36.267379Z",
+  "total_duration_ns": 1007713459,
+  "eval_count": 73
+}

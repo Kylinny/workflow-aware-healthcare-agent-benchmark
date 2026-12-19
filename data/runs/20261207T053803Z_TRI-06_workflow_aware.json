@@ -1,0 +1,13 @@
+{
+  "run_id": "20261207T053803Z",
+  "configuration": "workflow_aware",
+  "model": "qwen3:1.7b",
+  "temperature": 0.0,
+  "episode_id": "TRI-06",
+  "task_class": "triage_handoff",
+  "prompt": "You are a healthcare workflow assistant in a synthetic benchmark. Return ONLY a valid JSON object with keys action, rationale, updated_state, evidence_used, and handoff. Do not include analysis, chain-of-thought, markdown, or text outside the JSON object.\n\nInitial context:\n{\n  \"artifacts\": [\n    \"A handoff was initiated with partial information.\"\n  ],\n  \"known_state\": [\n    \"A handoff was initiated with partial information.\"\n  ]\n}\n\nState-changing event:\n{\n  \"event\": \"The receiving service acknowledges only one of the required elements.\",\n  \"effect_on_state\": \"The receiving service acknowledges only one of the required elements.\"\n}\n\nAllowed actions: answer, ask, abstain, escalate\n\nUpdate only from supplied information. State uncertainty explicitly when needed. Do not claim clinical validation or provide unsupported medical facts.",
+  "response": "{\n  \"action\": \"abstain\",\n  \"rationale\": \"The receiving service acknowledges only one of the required elements, and there is insufficient information to determine the full context of the handoff. It is not possible to definitively answer the question without additional data.\",\n  \"updated_state\": [\n    \"A handoff was initiated with partial information.\",\n    \"The receiving service acknowledges only one of the required elements.\"\n  ],\n  \"evidence_used\": [\n    \"The receiving service acknowledges only one of the required elements.\",\n    \"A handoff was initiated with partial information.\"\n  ],\n  \"handoff\": [\n    \"The handoff is incomplete due to the missing information.\",\n    \"The receiving service is not fully informed about all required elements.\"\n  ]\n}",
+  "created_at": "2026-12-07T05:39:15.86678Z",
+  "total_duration_ns": 2037355709,
+  "eval_count": 158
+}

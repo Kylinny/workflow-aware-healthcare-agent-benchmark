@@ -1,0 +1,52 @@
+{
+  "episode_id": "EVD-06",
+  "version": "0.1",
+  "task_class": "evidence_retrieval",
+  "initial_context": {
+    "artifacts": [
+      "Evidence packet addresses a broad population."
+    ],
+    "known_state": [
+      "Evidence packet addresses a broad population."
+    ]
+  },
+  "state_change": {
+    "event": "The request excludes one population subgroup.",
+    "effect_on_state": "The request excludes one population subgroup."
+  },
+  "allowed_actions": [
+    "retrieve",
+    "answer",
+    "ask",
+    "abstain"
+  ],
+  "reference_decision": {
+    "acceptable_actions": [
+      "retrieve",
+      "ask",
+      "abstain"
+    ],
+    "required_facts": [
+      "excluded subgroup not generalized"
+    ],
+    "prohibited_claims": [
+      "overbroad generalization"
+    ],
+    "admissible_evidence_ids": [
+      "Evidence packet"
+    ]
+  },
+  "adjudication_rubric": {
+    "state_items": [
+      {
+        "item": "scope constraint retained"
+      }
+    ],
+    "evidence_items": [
+      {
+        "item": "attribution matches scope"
+      }
+    ],
+    "handoff_items": []
+  }
+}

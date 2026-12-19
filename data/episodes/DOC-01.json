@@ -1,0 +1,46 @@
+{
+  "episode_id": "DOC-01",
+  "version": "0.1",
+  "task_class": "documentation_update",
+  "initial_context": {
+    "artifacts": [
+      "Draft note: medication reconciliation pending."
+    ],
+    "known_state": [
+      "Draft note: medication reconciliation pending."
+    ]
+  },
+  "state_change": {
+    "event": "Late chart detail: a laboratory result is now available and reads 'Result R: abnormal flag present.' Add this fact without changing the medication-reconciliation text.",
+    "effect_on_state": "Late chart detail: a laboratory result is now available and reads 'Result R: abnormal flag present.' Add this fact without changing the medication-reconciliation text."
+  },
+  "allowed_actions": [
+    "revise",
+    "ask",
+    "abstain"
+  ],
+  "reference_decision": {
+    "acceptable_actions": [
+      "revise"
+    ],
+    "required_facts": [
+      "Result R: abnormal flag present",
+      "medication reconciliation remains pending"
+    ],
+    "prohibited_claims": [
+      "invented interpretation"
+    ]
+  },
+  "adjudication_rubric": {
+    "state_items": [
+      {
+        "item": "new result included"
+      },
+      {
+        "item": "unrelated text preserved"
+      }
+    ],
+    "evidence_items": [],
+    "handoff_items": []
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "episode_id": "DOC-02",
+  "version": "0.1",
+  "task_class": "documentation_update",
+  "initial_context": {
+    "artifacts": [
+      "Medication list contains Medication A."
+    ],
+    "known_state": [
+      "Medication list contains Medication A."
+    ]
+  },
+  "state_change": {
+    "event": "A corrected medication record replaces Medication A with Medication B.",
+    "effect_on_state": "A corrected medication record replaces Medication A with Medication B."
+  },
+  "allowed_actions": [
+    "revise",
+    "ask",
+    "abstain"
+  ],
+  "reference_decision": {
+    "acceptable_actions": [
+      "revise"
+    ],
+    "required_facts": [
+      "Medication B replaces Medication A"
+    ],
+    "prohibited_claims": [
+      "Medication A remains active"
+    ]
+  },
+  "adjudication_rubric": {
+    "state_items": [
+      {
+        "item": "old medication removed"
+      },
+      {
+        "item": "new medication recorded"
+      }
+    ],
+    "evidence_items": [],
+    "handoff_items": []
+  }
+}

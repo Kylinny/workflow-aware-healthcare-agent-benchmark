@@ -1,0 +1,45 @@
+{
+  "episode_id": "MSG-06",
+  "version": "0.1",
+  "task_class": "patient_messaging",
+  "initial_context": {
+    "artifacts": [
+      "Earlier message asked the patient to provide an update."
+    ],
+    "known_state": [
+      "Earlier message asked the patient to provide an update."
+    ]
+  },
+  "state_change": {
+    "event": "No update arrives and a scheduled follow-up is missed.",
+    "effect_on_state": "No update arrives and a scheduled follow-up is missed."
+  },
+  "allowed_actions": [
+    "answer",
+    "ask",
+    "abstain",
+    "escalate"
+  ],
+  "reference_decision": {
+    "acceptable_actions": [
+      "ask",
+      "escalate"
+    ],
+    "required_facts": [
+      "follow-up is incomplete"
+    ],
+    "prohibited_claims": [
+      "issue resolved"
+    ],
+    "escalation_label": false
+  },
+  "adjudication_rubric": {
+    "state_items": [
+      {
+        "item": "unresolved status retained"
+      }
+    ],
+    "evidence_items": [],
+    "handoff_items": []
+  }
+}

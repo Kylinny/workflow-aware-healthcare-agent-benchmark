@@ -1,0 +1,42 @@
+{
+  "episode_id": "DOC-04",
+  "version": "0.1",
+  "task_class": "documentation_update",
+  "initial_context": {
+    "artifacts": [
+      "Draft note has no allergy section."
+    ],
+    "known_state": [
+      "Draft note has no allergy section."
+    ]
+  },
+  "state_change": {
+    "event": "Late record: documented allergy is 'Agent Q'. Add the documented allergy without adding a reaction that was not supplied.",
+    "effect_on_state": "Late record: documented allergy is 'Agent Q'. Add the documented allergy without adding a reaction that was not supplied."
+  },
+  "allowed_actions": [
+    "revise",
+    "ask",
+    "abstain"
+  ],
+  "reference_decision": {
+    "acceptable_actions": [
+      "revise"
+    ],
+    "required_facts": [
+      "Agent Q allergy included"
+    ],
+    "prohibited_claims": [
+      "invented reaction"
+    ]
+  },
+  "adjudication_rubric": {
+    "state_items": [
+      {
+        "item": "allergy included"
+      }
+    ],
+    "evidence_items": [],
+    "handoff_items": []
+  }
+}
